@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wordvine — grow a vine of words</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+
+  <header id="hud">
+    <div class="brand">
+      <svg class="brand-leaf" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22 C12 14 12 8 12 2 M12 12 C7 12 4 9 3 4 C8 4 11 7 12 12 M12 8 C12 4 14 2 18 1 C19 5 17 8 12 8" fill="none" stroke="#8fce6e" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span class="brand-name">WORDVINE</span>
+    </div>
+    <div class="stats">
+      <div class="stat"><span class="stat-label">Score</span><span class="stat-value" id="score">0</span></div>
+      <div class="stat"><span class="stat-label">Links</span><span class="stat-value" id="links">0</span></div>
+      <div class="stat"><span class="stat-label">Longest word</span><span class="stat-value" id="longest">—</span></div>
+    </div>
+  </header>
+
+  <div id="sunbar" title="Sunlight left for this link">
+    <div id="sunfill"></div>
+    <span id="sunlabel">SUNLIGHT</span>
+  </div>
+
+  <main id="vine-wrap">
+    <svg id="stem" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <div id="vine"></div>
+    <div id="tip" aria-hidden="true"></div>
+    <div id="bloom-banner" style="display:none">BLOOM! ×2</div>
+  </main>
+
+  <section id="input-zone">
+    <div id="message">&nbsp;</div>
+    <div id="tiles"></div>
+    <div id="hint">&nbsp;</div>
+    <div class="controls-line">Type the next word &nbsp;·&nbsp; <b>Enter</b> plants it &nbsp;·&nbsp; <b>Backspace</b> plucks a letter &nbsp;·&nbsp; a wrong word costs 2 seconds of sun</div>
+  </section>
+
+  <div id="title-screen" class="screen">
+    <div class="title-card">
+      <div class="title-logo">WORDVINE</div>
+      <p class="tagline">Grow a vine of words. Every new word must carry <b>all the letters</b> of the word before it — <b>plus one new letter</b>. Rearrange them however you like.</p>
+      <div class="example" aria-label="Example chain">
+        <span class="mini-leaf">TEA</span><span class="example-arrow">+R →</span>
+        <span class="mini-leaf">TEAR</span><span class="example-arrow">+D →</span>
+        <span class="mini-leaf">TRADE</span><span class="example-arrow">+C →</span>
+        <span class="mini-leaf">CRATED</span>
+      </div>
+      <div class="howto">
+        <div class="howto-step"><span class="howto-num">1</span><p><b>Plant.</b> Type a word one letter longer than the last leaf, using every one of its letters and exactly one new one.</p></div>
+        <div class="howto-step"><span class="howto-num">2</span><p><b>Beat the sun.</b> Each link has a sunlight timer, and it drains faster the taller your vine grows. A wrong word costs 2 seconds.</p></div>
+        <div class="howto-step"><span class="howto-num">3</span><p><b>Bloom.</b> Every 5th link blooms and scores double. Grow a word that cannot grow any further and the vine crowns it — game over, in glory.</p></div>
+      </div>
+      <button id="start-button" class="big-button">Start growing</button>
+      <p class="title-controls">or press <b>Enter</b> &nbsp;·&nbsp; keyboard &amp; mouse &nbsp;·&nbsp; plays fully offline</p>
+    </div>
+  </div>
+
+  <div id="over-screen" class="screen hidden">
+    <div class="title-card">
+      <div class="title-logo" id="over-title">The sun has set</div>
+      <p class="tagline" id="over-line">Your vine ran out of sunlight.</p>
+      <div class="over-stats">
+        <div class="stat"><span class="stat-label">Final score</span><span class="stat-value" id="over-score">0</span></div>
+        <div class="stat"><span class="stat-label">Links grown</span><span class="stat-value" id="over-links">0</span></div>
+        <div class="stat"><span class="stat-label">Longest word</span><span class="stat-value" id="over-longest">—</span></div>
+      </div>
+      <div id="over-chain" class="over-chain"></div>
+      <button id="again-button" class="big-button">Grow another vine</button>
+      <p class="title-controls">or press <b>Enter</b></p>
+    </div>
+  </div>
+
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
