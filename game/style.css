@@ -118,6 +118,82 @@ body {
 #stem { position: absolute; inset: 0; width: 100%; height: 100%; }
 #vine { position: absolute; inset: 0; }
 
+/* ---------- scenery: sun, soil, flowers, fireflies ---------- */
+
+#scenery { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+
+#sun-disc {
+  position: absolute;
+  right: 38px;
+  top: 4%;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 42% 38%, #fff3c4, #ffd964 55%, #f0a832);
+  box-shadow: 0 0 44px 12px rgba(255, 205, 80, 0.45);
+}
+
+#soil {
+  position: absolute;
+  left: -3%;
+  right: -3%;
+  bottom: 0;
+  height: 40px;
+  background: linear-gradient(180deg, #54401f, #33240f 70%, #241806);
+  border-radius: 50% 50% 0 0 / 30px 30px 0 0;
+  box-shadow: inset 0 4px 6px rgba(255, 220, 150, 0.20);
+}
+.flower {
+  position: absolute;
+  bottom: 30px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffe066 0 2.5px, #e79ec3 3.5px 6px, rgba(231, 158, 195, 0) 7.5px);
+}
+.flower.alt { background: radial-gradient(circle, #fff3c4 0 2.5px, #e9c46a 3.5px 6px, rgba(233, 196, 106, 0) 7.5px); }
+.flower::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 12px;
+  width: 2px;
+  height: 13px;
+  margin-left: -1px;
+  background: #3c7a33;
+}
+
+.firefly {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ffe98a;
+  box-shadow: 0 0 10px 3px rgba(255, 220, 120, 0.55);
+  opacity: 0.85;
+  animation: drift 7s ease-in-out infinite alternate;
+}
+@keyframes drift {
+  from { transform: translate(0, 0); }
+  to { transform: translate(14px, -18px); }
+}
+
+#rule-chip {
+  position: absolute;
+  left: 12px;
+  top: 10px;
+  z-index: 4;
+  padding: 7px 15px;
+  border-radius: 999px;
+  background: rgba(8, 26, 15, 0.74);
+  border: 1px solid rgba(233, 196, 106, 0.5);
+  color: var(--cream-text);
+  font-size: 15px;
+  letter-spacing: 0.4px;
+  pointer-events: none;
+}
+#rule-chip b { color: var(--gold); }
+
 .leaf {
   position: absolute;
   transform: translate(-50%, -50%);
@@ -136,6 +212,11 @@ body {
 .leaf.side-left  { border-radius: 4px 62% 4px 62%; }
 .leaf.side-right { border-radius: 62% 4px 62% 4px; }
 .leaf .added { color: var(--gold); text-shadow: 0 0 8px rgba(233, 196, 106, 0.65); }
+.leaf.grow { animation: grow-in 0.5s ease; }
+@keyframes grow-in {
+  from { transform: translate(-50%, -50%) scale(0.3); opacity: 0; }
+  to { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+}
 .leaf.seed { background: linear-gradient(135deg, #7a6a45, #5d4f30); }
 .leaf.newest { outline: 2px solid rgba(233, 196, 106, 0.85); outline-offset: 3px; }
 .leaf.bloom { background: linear-gradient(135deg, #c65b8f, #9c3a6d); }
@@ -160,10 +241,12 @@ body {
   gap: 5px;
 }
 .tip-slot {
-  width: 26px;
-  height: 34px;
-  border: 2px dashed rgba(233, 196, 106, 0.55);
-  border-radius: 6px;
+  width: 20px;
+  height: 27px;
+  border: 2px solid rgba(60, 122, 51, 0.9);
+  border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+  background: linear-gradient(180deg, #d98bb4 0%, #b45d8d 38%, #57a047 42%, #3c7a33 100%);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
 }
 .tip-slot.plus {
   border: none;
@@ -182,9 +265,9 @@ body {
   text-align: center;
 }
 #message {
-  min-height: 24px;
-  font-size: 17px;
-  font-weight: 600;
+  min-height: 26px;
+  font-size: 20px;
+  font-weight: 700;
   color: var(--gold);
 }
 #message.bad { color: #ff9a76; }
@@ -232,11 +315,12 @@ body {
 #hint {
   min-height: 22px;
   margin-top: 6px;
-  font-size: 15px;
+  font-size: 16px;
   font-style: italic;
   color: var(--muted);
 }
 #hint b { color: var(--gold); font-style: normal; }
+#hint .hint-cost { color: #ff9a76; font-style: normal; font-weight: 700; }
 .controls-line {
   margin-top: 4px;
   font-size: 13px;
@@ -346,8 +430,8 @@ body {
 
 #bloom-banner {
   position: absolute;
-  right: 8px;
-  top: 10px;
+  left: 12px;
+  top: 56px;
   z-index: 4;
   padding: 9px 22px;
   border-radius: 999px;
@@ -359,4 +443,55 @@ body {
   letter-spacing: 3px;
   box-shadow: 0 12px 34px rgba(0, 0, 0, 0.5);
   pointer-events: none;
+}
+
+/* ---------- game over: a side panel, so the finished vine stays in view ---------- */
+
+#over-screen {
+  justify-content: flex-start;
+  padding-left: 34px;
+  background: linear-gradient(90deg, rgba(7, 20, 11, 0.42) 0%, rgba(7, 20, 11, 0.16) 46%, rgba(7, 20, 11, 0.04) 100%);
+}
+#over-screen .title-card {
+  width: 432px;
+  padding: 24px 30px 20px;
+  background: linear-gradient(180deg, rgba(253, 250, 240, 0.96), rgba(247, 240, 218, 0.93));
+}
+#over-screen .title-logo { font-size: 31px; letter-spacing: 3px; }
+#over-screen .tagline { font-size: 15.5px; }
+#over-screen .over-stats { gap: 26px; }
+#over-screen .over-stats .stat-value { font-size: 21px; }
+#over-screen .big-button { margin-top: 10px; padding: 11px 34px; font-size: 17px; }
+
+/* ---------- staged screenshots: freeze every animation ---------- */
+
+body.shot .leaf,
+body.shot .firefly { animation: none !important; }
+body.shot #sunfill { transition: none; }
+
+/* ---------- short stages (the 1280×480 screenshot frame) ---------- */
+
+@media (max-height: 620px) {
+  #hud { padding: 8px 26px 2px; }
+  .brand-leaf { width: 24px; height: 24px; }
+  .brand-name { font-size: 22px; }
+  .stat-value { font-size: 20px; }
+  #sunbar { height: 14px; margin-top: 4px; }
+  #rule-chip { font-size: 13.5px; padding: 6px 12px; }
+  #bloom-banner { top: 50px; font-size: 17px; padding: 7px 18px; }
+  #input-zone { padding-bottom: 10px; }
+  #message { min-height: 23px; font-size: 19px; }
+  #tiles { min-height: 48px; margin-top: 2px; }
+  .tile { width: 40px; height: 48px; font-size: 23px; }
+  #hint { min-height: 20px; margin-top: 4px; font-size: 14.5px; }
+  .controls-line { margin-top: 2px; font-size: 12px; }
+  .leaf { padding: 7px 16px; }
+  .title-card { padding: 18px 34px 16px; }
+  .title-logo { font-size: 32px; }
+  .tagline { font-size: 15px; margin: 6px 0 2px; }
+  .example { margin: 10px 0 2px; }
+  .howto { margin-top: 8px; }
+  .howto-step { margin: 6px 0; }
+  .howto-step p { font-size: 13.5px; }
+  .big-button { margin-top: 10px; padding: 11px 36px; font-size: 17px; }
 }
