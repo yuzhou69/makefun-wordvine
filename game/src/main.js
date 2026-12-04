@@ -16,6 +16,7 @@ const els = {
   longest: document.getElementById('longest'),
   sunbar: document.getElementById('sunbar'),
   sunfill: document.getElementById('sunfill'),
+  sunDisc: document.getElementById('sun-disc'),
   vine: document.getElementById('vine'),
   stem: document.getElementById('stem'),
   tip: document.getElementById('tip'),
@@ -39,6 +40,10 @@ let game = null;
 let hintCache = { word: '', level: 0, html: '' };
 let bannerTimer = null;
 
+/** Points the vine charges for whispering a whole word (the letter is free). */
+const FULL_HINT_COST = 30;
+let hintPaidFor = '';
+
 const input = new LetterInput(
   els.tiles,
   () => {},
@@ -60,10 +65,30 @@ function renderHud() {
   els.longest.textContent = game.longest.toUpperCase();
 }
 
+/** Blend two #rrggbb colours, t from 0 (first) to 1 (second). */
+function mixHex(a, b, t) {
+  const pa = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16));
+  const pb = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16));
+  const mixed = pa.map((v, i) => Math.round(v + (pb[i] - v) * t));
+  return `rgb(${mixed[0]}, ${mixed[1]}, ${mixed[2]})`;
+}
+
 function renderSun() {
   const fraction = Math.max(0, game.timeLeft / game.linkBudget);
   els.sunfill.style.width = `${fraction * 100}%`;
   els.sunbar.classList.toggle('low', fraction < 0.3);
+  // The sun itself sinks and reddens as the link's light drains, and the
+  // whole garden darkens toward dusk with it.
+  const dusk = 1 - fraction;
+  els.sunDisc.style.top = `${4 + dusk * 38}%`;
+  els.sunDisc.style.background =
+    `radial-gradient(circle at 42% 38%, ${mixHex('#fff3c4', '#ffd9a8', dusk)}, ` +
+    `${mixHex('#ffd964', '#f0763a', dusk)} 55%, ${mixHex('#f0a832', '#c33d17', dusk)})`;
+  els.sunDisc.style.boxShadow =
+    `0 0 ${10 + fraction * 40}px ${2 + fraction * 10}px rgba(255, 170, 60, ${0.22 + fraction * 0.28})`;
+  document.body.style.background =
+    `radial-gradient(120% 90% at 50% 0%, ${mixHex('#1c4227', '#5e2413', dusk)} 0%, ` +
+    `${mixHex('#0e2316', '#220d06', dusk)} 62%, ${mixHex('#081a0f', '#0d0402', dusk)} 100%)`;
 }
 
 function renderHint() {
@@ -85,10 +110,18 @@ function renderHint() {
   const hint = findHint(word);
   let html = '&nbsp;';
   if (hint !== null) {
-    html =
-      level === 1
-        ? `The vine whispers: try adding the letter <b>${hint.letter.toUpperCase()}</b>.`
-        : `The vine whispers: <b>${hint.word.toUpperCase()}</b> grows from here — it adds the letter <b>${hint.letter.toUpperCase()}</b>.`;
+    if (level === 1) {
+      html = `The vine whispers: try adding the letter <b>${hint.letter.toUpperCase()}</b> — or wait, and it will name a whole word for ${FULL_HINT_COST} points.`;
+    } else {
+      // The whole-word whisper is the one paid hint: charge once per word,
+      // the first time it is revealed, and never below zero.
+      if (hintPaidFor !== word) {
+        hintPaidFor = word;
+        game.score = Math.max(0, game.score - FULL_HINT_COST);
+        els.score.textContent = String(game.score);
+      }
+      html = `The vine whispers: <b>${hint.word.toUpperCase()}</b> grows from here — it adds the letter <b>${hint.letter.toUpperCase()}</b>. <span class="hint-cost">(−${FULL_HINT_COST} points)</span>`;
+    }
   }
   hintCache = { word, level, html };
   els.hint.innerHTML = html;
@@ -198,6 +231,7 @@ function startGame() {
   els.banner.style.display = 'none';
   game = createGame(pickSeed(Math.random));
   hintCache = { word: '', level: 0, html: '' };
+  hintPaidFor = '';
   setMessage(`Your seed is <b>${currentWord(game).toUpperCase()}</b>. ${growPrompt()}`);
   input.begin(currentWord(game));
   renderAll();
@@ -220,11 +254,12 @@ window.addEventListener('resize', () => {
   if (game !== null) renderAll();
 });
 
-// ---- staged screenshot scenes (?shot=title|play|bloom|end) ----
+// ---- staged screenshot scenes (?shot=title|play|bloom|oops|end) ----
 
 const params = new URLSearchParams(location.search);
 const shot = params.get('shot');
 if (shot !== null) {
+  document.body.classList.add('shot');
   const scene = buildScene(shot);
   loopRunning = false;
   if (scene.screen === 'title') {
@@ -236,7 +271,9 @@ if (shot !== null) {
     if (scene.inputText !== '') input.setText(scene.inputText);
     input.stop();
     if (scene.banner) els.banner.style.display = 'block';
-    if (scene.screen === 'play') {
+    if (scene.message) {
+      setMessage(scene.message, scene.messageKind || '');
+    } else if (scene.screen === 'play') {
       setMessage(
         scene.inputText !== ''
           ? growPrompt()
