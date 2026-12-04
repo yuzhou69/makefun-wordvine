@@ -11,8 +11,8 @@ const VISIBLE = 6;
 /** Where each visible leaf sits, as fractions of the wrap's size. */
 function leafSpots(count, wrap) {
   const spots = [];
-  const baseY = wrap.height - 64;
-  const stepY = Math.min(66, (wrap.height - 150) / Math.max(1, VISIBLE - 1));
+  const baseY = wrap.height - 54;
+  const stepY = Math.min(66, Math.max(27, (wrap.height - 140) / Math.max(1, VISIBLE - 1)));
   for (let j = 0; j < count; j += 1) {
     const side = j % 2 === 0 ? -1 : 1;
     const sway = 58 + (j % 3) * 16;
@@ -42,8 +42,8 @@ function stemPath(spots, wrap) {
 
 /**
  * Render the chain into the vine wrap. `chain` is the game's word list;
- * index 0 is the seed. The growth tip (dashed slots for the next word) is
- * drawn above the newest leaf unless the game is over.
+ * index 0 is the seed. The growth tip (a row of buds, one per letter of
+ * the next word) is drawn above the newest leaf unless the game is over.
  */
 export function renderVine(vineEl, stemSvg, tipEl, chain, gameOver) {
   const wrap = vineEl.parentElement.getBoundingClientRect();
@@ -72,10 +72,11 @@ export function renderVine(vineEl, stemSvg, tipEl, chain, gameOver) {
     const isSeed = index === 0;
     const isNewest = index === chain.length - 1;
     const isBloom = !isSeed && index % BLOOM_EVERY === 0;
-    leaf.className = `leaf ${spots[j].side}${isSeed ? ' seed' : ''}${isNewest ? ' newest' : ''}${isBloom ? ' bloom' : ''}`;
+    leaf.className = `leaf ${spots[j].side}${isSeed ? ' seed' : ''}${isNewest ? ' newest grow' : ''}${isBloom ? ' bloom' : ''}`;
     leaf.style.left = `${spots[j].x}px`;
     leaf.style.top = `${spots[j].y}px`;
-    leaf.style.fontSize = word.length >= 9 ? '16px' : '20px';
+    const compact = wrap.height < 340;
+    leaf.style.fontSize = word.length >= 9 ? (compact ? '14px' : '16px') : (compact ? '17px' : '20px');
 
     const added = isSeed ? null : addedLetter(chain[index - 1], word);
     let marked = false;
@@ -97,12 +98,12 @@ export function renderVine(vineEl, stemSvg, tipEl, chain, gameOver) {
     vineEl.appendChild(leaf);
   });
 
-  // The growth tip: dashed slots showing how long the next word must be.
+  // The growth tip: a row of buds showing how long the next word must be.
   tipEl.innerHTML = '';
   if (!gameOver && spots.length > 0) {
     const newest = spots[spots.length - 1];
     tipEl.style.left = `${newest.x}px`;
-    tipEl.style.top = `${newest.y - 58}px`;
+    tipEl.style.top = `${newest.y - 52}px`;
     const slots = chain[chain.length - 1].length + 1;
     for (let i = 0; i < slots; i += 1) {
       const slot = document.createElement('div');
