@@ -1,9 +1,11 @@
-/* Wordvine: a botanical word game. Deep-green garden at dusk, cream paper
-   cards, leaf-green leaves with the newly grown letter in gold. */
+/* Wordvine: a botanical word game. Bright deep-green garden in full sun,
+   cream paper cards, leaf-green leaves with the newly grown letter in gold.
+   The sun stays high and golden and the garden stays bright at every
+   sunlight level — the sunbar alone shows the timer draining. */
 
 :root {
-  --bg-deep: #0e2316;
-  --bg-glow: #1c4227;
+  --bg-deep: #143a22;
+  --bg-glow: #22603a;
   --paper: #f7f0da;
   --paper-dim: #e9dfc2;
   --ink: #243520;
@@ -26,7 +28,7 @@ html, body {
 }
 
 body {
-  background: radial-gradient(120% 90% at 50% 0%, var(--bg-glow) 0%, var(--bg-deep) 62%, #081a0f 100%);
+  background: radial-gradient(120% 90% at 50% 0%, var(--bg-glow) 0%, var(--bg-deep) 62%, #0c2416 100%);
   color: var(--cream-text);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   overflow: hidden;
@@ -118,10 +120,11 @@ body {
 #stem { position: absolute; inset: 0; width: 100%; height: 100%; }
 #vine { position: absolute; inset: 0; }
 
-/* ---------- scenery: sun, soil, flowers, fireflies ---------- */
+/* ---------- scenery: high golden sun, soil, flowers, fireflies ---------- */
 
 #scenery { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 
+/* The sun never sinks or reddens: high, golden, the same in every shot. */
 #sun-disc {
   position: absolute;
   right: 38px;
@@ -178,6 +181,7 @@ body {
   to { transform: translate(14px, -18px); }
 }
 
+/* The rule, always on screen above the vine, so the game reads at a glance. */
 #rule-chip {
   position: absolute;
   left: 12px;
@@ -200,7 +204,7 @@ body {
   display: flex;
   align-items: center;
   gap: 1px;
-  padding: 10px 20px;
+  padding: 12px 22px;
   background: linear-gradient(135deg, var(--leaf) 0%, var(--leaf-dark) 100%);
   color: #fdfdf4;
   font-family: Georgia, "Times New Roman", serif;
@@ -212,6 +216,25 @@ body {
 .leaf.side-left  { border-radius: 4px 62% 4px 62%; }
 .leaf.side-right { border-radius: 62% 4px 62% 4px; }
 .leaf .added { color: var(--gold); text-shadow: 0 0 8px rgba(233, 196, 106, 0.65); }
+/* The growth order, numbered 1, 2, 3… from the seed up, so the chain reads
+   bottom-to-top at a glance. */
+.leaf-num {
+  position: absolute;
+  top: -10px;
+  left: -10px;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  background: var(--gold);
+  color: #243520;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.45);
+}
 .leaf.grow { animation: grow-in 0.5s ease; }
 @keyframes grow-in {
   from { transform: translate(-50%, -50%) scale(0.3); opacity: 0; }
@@ -241,12 +264,10 @@ body {
   gap: 5px;
 }
 .tip-slot {
-  width: 20px;
-  height: 27px;
-  border: 2px solid rgba(60, 122, 51, 0.9);
-  border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
-  background: linear-gradient(180deg, #d98bb4 0%, #b45d8d 38%, #57a047 42%, #3c7a33 100%);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+  width: 26px;
+  height: 34px;
+  border: 2px dashed rgba(233, 196, 106, 0.55);
+  border-radius: 6px;
 }
 .tip-slot.plus {
   border: none;
@@ -320,7 +341,6 @@ body {
   color: var(--muted);
 }
 #hint b { color: var(--gold); font-style: normal; }
-#hint .hint-cost { color: #ff9a76; font-style: normal; font-weight: 700; }
 .controls-line {
   margin-top: 4px;
   font-size: 13px;
@@ -335,7 +355,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(7, 20, 11, 0.66);
+  background: rgba(7, 20, 11, 0.52);
   z-index: 5;
 }
 .screen.hidden { display: none; }
@@ -428,6 +448,12 @@ body {
 .over-chain .mini-leaf { font-size: 13px; padding: 5px 11px; }
 .over-chain .chain-arrow { color: var(--gold-deep); font-weight: 700; align-self: center; }
 
+/* The rule chip is redundant while the title card explains the rules, and
+   the tiles have nothing to type once the round is over: hide each while
+   its screen is up, so nothing peeks out from behind a card. */
+#stage:has(#title-screen:not(.hidden)) #rule-chip { display: none; }
+#stage:has(#over-screen:not(.hidden)) #tiles { visibility: hidden; }
+
 #bloom-banner {
   position: absolute;
   left: 12px;
@@ -449,11 +475,11 @@ body {
 
 #over-screen {
   justify-content: flex-start;
-  padding-left: 34px;
+  padding-left: 28px;
   background: linear-gradient(90deg, rgba(7, 20, 11, 0.42) 0%, rgba(7, 20, 11, 0.16) 46%, rgba(7, 20, 11, 0.04) 100%);
 }
 #over-screen .title-card {
-  width: 432px;
+  width: 400px;
   padding: 24px 30px 20px;
   background: linear-gradient(180deg, rgba(253, 250, 240, 0.96), rgba(247, 240, 218, 0.93));
 }
@@ -468,30 +494,3 @@ body {
 body.shot .leaf,
 body.shot .firefly { animation: none !important; }
 body.shot #sunfill { transition: none; }
-
-/* ---------- short stages (the 1280×480 screenshot frame) ---------- */
-
-@media (max-height: 620px) {
-  #hud { padding: 8px 26px 2px; }
-  .brand-leaf { width: 24px; height: 24px; }
-  .brand-name { font-size: 22px; }
-  .stat-value { font-size: 20px; }
-  #sunbar { height: 14px; margin-top: 4px; }
-  #rule-chip { font-size: 13.5px; padding: 6px 12px; }
-  #bloom-banner { top: 50px; font-size: 17px; padding: 7px 18px; }
-  #input-zone { padding-bottom: 10px; }
-  #message { min-height: 23px; font-size: 19px; }
-  #tiles { min-height: 48px; margin-top: 2px; }
-  .tile { width: 40px; height: 48px; font-size: 23px; }
-  #hint { min-height: 20px; margin-top: 4px; font-size: 14.5px; }
-  .controls-line { margin-top: 2px; font-size: 12px; }
-  .leaf { padding: 7px 16px; }
-  .title-card { padding: 18px 34px 16px; }
-  .title-logo { font-size: 32px; }
-  .tagline { font-size: 15px; margin: 6px 0 2px; }
-  .example { margin: 10px 0 2px; }
-  .howto { margin-top: 8px; }
-  .howto-step { margin: 6px 0; }
-  .howto-step p { font-size: 13.5px; }
-  .big-button { margin-top: 10px; padding: 11px 36px; font-size: 17px; }
-}
